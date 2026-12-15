@@ -11,7 +11,7 @@
 
 ESXi management through a native Go **CLI**, full-screen **TUI**, **stdio MCP**, and **Web workspace**. All entry points share inventory services, configuration, task history, and operation audits. The executable is `govmc`; the Go module is `github.com/Necho-dev/govmc-cli`. The Python distribution is also `govmc-cli`.
 
-This README describes **GoVMC 0.1.1**. The README/PyPI metadata improvements and `govmc` Skill reorganization belong to [0.1.1](CHANGELOG.md#011); `0.1.0` remains the first published release.
+This README describes **GoVMC 0.1.2**. Permanent VM deletion across CLI, TUI, Web/REST and stdio MCP with dry-run preview and two-step confirmation belongs to [0.1.2](CHANGELOG.md#012); `0.1.0` remains the first published release.
 
 Standalone ESXi is the primary acceptance target. vCenter support remains constrained by the default datacenter/host selection; this is not a complete vCenter orchestration product.
 
@@ -63,7 +63,7 @@ Profile creation prompts for the password without echoing it. New profiles verif
 
 ## Installation and distribution
 
-The package/repository name is **`govmc-cli`**; the installed command is **`govmc`**. Version `0.1.1` is available as native GitHub release artifacts and Python platform wheels. Install a release or build from this checkout as shown below.
+The package/repository name is **`govmc-cli`**; the installed command is **`govmc`**. Version `0.1.2` is available as native GitHub release artifacts and Python platform wheels. Install a release or build from this checkout as shown below.
 
 ### Python: pipx or pip
 
@@ -83,15 +83,15 @@ python -m pip install govmc-cli
 govmc --version
 ```
 
-Pin 0.1.1 with `python -m pip install govmc-cli==0.1.1`; upgrade with `pipx upgrade govmc-cli` or `python -m pip install --upgrade govmc-cli`.
+Pin 0.1.2 with `python -m pip install govmc-cli==0.1.2`; upgrade with `pipx upgrade govmc-cli` or `python -m pip install --upgrade govmc-cli`.
 
 ### Go: install or build
 
 Requires Go **1.25+** to compile. A prebuilt binary from [GitHub Releases](https://github.com/Necho-dev/govmc-cli/releases) requires neither Go nor Python: unpack the matching ZIP and place `govmc` (`govmc.exe` on Windows) on `PATH`.
 
 ```sh
-# Install v0.1.1 into $(go env GOPATH)/bin:
-go install github.com/Necho-dev/govmc-cli/cmd/govmc@v0.1.1
+# Install v0.1.2 into $(go env GOPATH)/bin:
+go install github.com/Necho-dev/govmc-cli/cmd/govmc@v0.1.2
 # Or track the latest published release:
 go install github.com/Necho-dev/govmc-cli/cmd/govmc@latest
 
@@ -318,7 +318,7 @@ Input does not require VMware Tools, but depends on guest focus and keyboard lay
 
 ## TUI
 
-The footer follows OpenWrt CLI: `V0.1.1` and a GitHub link. Click the icon or press `G` to open the project. Use a Nerd Font for the GitHub glyph.
+The footer follows OpenWrt CLI: `V0.1.2` and a GitHub link. Click the icon or press `G` to open the project. Use a Nerd Font for the GitHub glyph.
 
 ```sh
 govmc --profile lab --language zh tui
@@ -367,6 +367,8 @@ govmc config set --mcp-mode readonly
 ```
 
 Writes also require `confirm: true`. Clone/copy/move previews remain available in read-only mode. MCP tools accept a per-call `profile`, overriding the process default without changing `active`; `govmc --profile lab mcp serve` pins only the default. Local task/log/audit queries do not require an ESXi connection. Tool availability is not identical to every CLI command: for example, VM configuration editing is currently exposed through CLI/TUI/Web, not a general MCP edit tool.
+
+`esxi_vm_delete` permanently deletes a powered-off VM and its datastore files. Both calls require effective `readwrite` permission. Preview the target first, obtain explicit user approval, then submit the returned VM ID and one-time `confirmationToken` with `confirm: true` in the same MCP session within five minutes. The same safety checks and preview-then-confirm flow are also available via `govmc vm delete [--dry-run] [--yes]`, TUI (`d`), WebUI, and `DELETE /v1/vms/{id}`.
 
 In **0.1.1**, the bundled Skill name and installation directory are unified as `govmc`. It installs offline and supports CLI and stdio MCP. Its entrypoint routes to task-specific references for setup, inventory, tasks/audits, datastores, cloning, VM configuration, remote control, WMKS and troubleshooting; load only the references needed for the current request. It explains selection, preview, confirmation, and verification; cloning itself is a shared Go workflow, not a Skill-only script. See the [Skill](skills/govmc/SKILL.md) for CLI/MCP workflows. The REST contract is available at `GET /v1/openapi.yaml` and in [openapi.yaml](internal/httpserver/openapi.yaml).
 
@@ -419,8 +421,8 @@ go test -tags webassets ./...
 make web-smoke
 
 # Build the current development version locally:
-make release VERSION=0.1.1
-make wheel VERSION=0.1.1
+make release VERSION=0.1.2
+make wheel VERSION=0.1.2
 ```
 
 Build the current binary before binary-backed integration tests. Web smoke tests use Chrome and `@playwright/cli` through `npx`. They cover the workspace, storage, settings, themes, task drawer, and cache with fixtures; they do not replace real ESXi acceptance.

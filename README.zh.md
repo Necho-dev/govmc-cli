@@ -13,7 +13,7 @@
 
 独立 ESXi 是主要验收目标。vCenter 路径仍受默认数据中心／主机选择约束，目前不等同于完整的 vCenter 编排产品。
 
-本文说明 **GoVMC 0.1.1**。README／PyPI 元数据完善及 `govmc` Skill 重构均归入 [0.1.1](CHANGELOG.zh.md#011)，`0.1.0` 仍为首个已发布版本。
+本文说明 **GoVMC 0.1.2**。跨 CLI／TUI／Web／REST／stdio MCP 的虚拟机永久删除（含只读预览与二次确认）归入 [0.1.2](CHANGELOG.zh.md#012)，`0.1.0` 仍为首个已发布版本。
 
 <p align="center">
   <img src="assets/demos/cli.gif" alt="GoVMC CLI 命令切换演示" width="1100">
@@ -63,7 +63,7 @@ make build
 
 ## 安装与分发
 
-项目仓库和 PyPI 包名均为 **`govmc-cli`**，安装后的命令为 **`govmc`**。`0.1.1` 提供原生 GitHub 发布制品和 Python 平台 wheel，可按下列方式安装发行版或从当前源码构建。
+项目仓库和 PyPI 包名均为 **`govmc-cli`**，安装后的命令为 **`govmc`**。`0.1.2` 提供原生 GitHub 发布制品和 Python 平台 wheel，可按下列方式安装发行版或从当前源码构建。
 
 ### Python：pipx 或 pip
 
@@ -83,15 +83,15 @@ python -m pip install govmc-cli
 govmc --version
 ```
 
-指定 0.1.1 版本：`python -m pip install govmc-cli==0.1.1`。升级：`pipx upgrade govmc-cli` 或 `python -m pip install --upgrade govmc-cli`。
+指定 0.1.2 版本：`python -m pip install govmc-cli==0.1.2`。升级：`pipx upgrade govmc-cli` 或 `python -m pip install --upgrade govmc-cli`。
 
 ### Go：安装或构建
 
 编译需要 **Go 1.25+**。也可以从 [GitHub Releases](https://github.com/Necho-dev/govmc-cli/releases) 下载对应平台 ZIP，解压后将 `govmc`（Windows 为 `govmc.exe`）加入 `PATH`，运行时不需要 Go 或 Python。
 
 ```sh
-# 将 v0.1.1 安装到 $(go env GOPATH)/bin：
-go install github.com/Necho-dev/govmc-cli/cmd/govmc@v0.1.1
+# 将 v0.1.2 安装到 $(go env GOPATH)/bin：
+go install github.com/Necho-dev/govmc-cli/cmd/govmc@v0.1.2
 # 或安装最新已发布版本：
 go install github.com/Necho-dev/govmc-cli/cmd/govmc@latest
 
@@ -317,7 +317,7 @@ CLI 和 stdio MCP 自动获取 WebMKS 票据并直连 ESXi，无需先运行 `se
 
 ## TUI
 
-底栏对齐 OpenWrt CLI：`V0.1.1` 与 GitHub 链接，点击图标或按 `G` 打开项目。GitHub 字形使用 Nerd Font 显示。
+底栏对齐 OpenWrt CLI：`V0.1.2` 与 GitHub 链接，点击图标或按 `G` 打开项目。GitHub 字形使用 Nerd Font 显示。
 
 ```sh
 govmc --profile lab --language zh tui
@@ -366,6 +366,8 @@ govmc config set --mcp-mode readonly
 ```
 
 写操作还需要 `confirm: true`，克隆／复制／移动预览在只读模式下可用。工具的单次 `profile` 参数优先于进程默认环境，不修改 `active`；`govmc --profile lab mcp serve` 只固定默认目标。本地任务／日志／审计查询不要求连接 ESXi。工具并非与所有 CLI 命令逐项等同，例如配置编辑目前由 CLI/TUI/Web 提供，没有通用 MCP 编辑工具。
+
+`esxi_vm_delete` 永久删除已关机的虚拟机及其 datastore 文件。预览和执行均要求有效权限为 `readwrite`。先预览并取得用户明确确认，再在同一 MCP 会话内使用返回的 VM ID、一次性 `confirmationToken` 和 `confirm: true` 提交。确认码五分钟有效。同一套安全校验与预览二次确认流程也已同步提供至 CLI（`govmc vm delete [--dry-run] [--yes]`）、TUI（`d`）、WebUI 及 REST 接口（`DELETE /v1/vms/{id}`）。
 
 **0.1.1** 将内置 Skill 名称与安装目录统一为 `govmc`，可离线安装，兼容 CLI 和 stdio MCP。入口按需路由到环境、清单、任务／审计、存储、克隆、配置、远控、WMKS 与排障文档，仅加载当前任务需要的内容，说明选择、预览、确认和验收流程；克隆核心由共用 Go 编排实现，并非只能依赖 Skill 脚本。CLI/MCP 操作流程见 [Skill](skills/govmc/SKILL.md)。REST 契约通过 `GET /v1/openapi.yaml` 查询，源码见 [openapi.yaml](internal/httpserver/openapi.yaml)。
 
@@ -418,8 +420,8 @@ go test -tags webassets ./...
 make web-smoke
 
 # 在本地构建当前开发版本：
-make release VERSION=0.1.1
-make wheel VERSION=0.1.1
+make release VERSION=0.1.2
+make wheel VERSION=0.1.2
 ```
 
 依赖二进制的集成测试前先构建当前代码。Web smoke 通过 `npx` 使用 Chrome 和 `@playwright/cli`，覆盖工作台、存储、设置、主题、任务抽屉和缓存，使用固定测试数据，不替代真实 ESXi 验收。

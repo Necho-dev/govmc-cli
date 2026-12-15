@@ -6,6 +6,22 @@
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-15
+
+### 新增
+
+- 共用 ESXi 虚拟机永久删除服务（`PreviewVMDelete` / `DeleteVM`），强制校验关机状态、独立数据存储目录、跨 VM 文件引用冲突、活动任务保护以及预览到执行期间的配置与文件漂移检测。
+- stdio MCP 新增 `esxi_vm_delete` 工具，预览与执行均要求有效权限为 `readwrite`，采用两阶段确认及绑定环境、端点与 VM 身份的 5 分钟一次性 `confirmationToken`。
+- CLI 新增 `govmc vm delete VM` 子命令，支持 `--dry-run` 预览（可读文本与 `--json`）、非交互模式连接前强制校验 `--yes`，以及交互式二次确认（先输入精确虚拟机名称，再 `[y/N]` 确认）。
+- REST API 新增 `DELETE /v1/vms/{id}`（同步更新 `openapi.yaml`），支持 `dryRun` 预览与一次性 `confirmationToken` 校验；WebUI 新增删除按钮及二次确认弹窗，自动拉取待删文件清单并要求输入虚拟机名称且勾选风险确认后方可提交。
+- TUI 新增虚拟机删除快捷键（`d`），包含关机校验、待删文件清单预览、精确虚拟机名称二次确认、本地审计记录（`vm.delete`）以及完整中英文词条。
+- 内置 `govmc` Skill 新增 ISO 打包挂载（`iso_media.md`）与 Windows 磁盘扩容／分区布局／WinRE 迁移（`windows_storage.md`）专题参考文档。
+
+### 验证
+
+- 新增模拟器回归测试，覆盖 CLI `vm delete`（`--dry-run`、非交互 `--yes` 保护与交互二次确认）、HTTP `DELETE /v1/vms/{id}` 预览／令牌／防重放、MCP `esxi_vm_delete` 权限与令牌绑定，以及 TUI 两步删除确认流程。
+- 执行全量 `go vet ./...`、`go test -race ./...`、中英文词条一致性、wheel 元数据测试及 `v0.1.2` 双语发布预检。
+
 ## [0.1.1] - 2026-11-26
 
 ### 调整

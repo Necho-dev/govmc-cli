@@ -6,6 +6,22 @@ Versions follow [SemVer](https://semver.org/). English and Chinese entries share
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-15
+
+### Added
+
+- Shared ESXi permanent VM deletion service (`PreviewVMDelete` / `DeleteVM`) enforcing powered-off state, dedicated datastore home directory, cross-VM file reference checks, active task guards, and preview-to-execution drift detection.
+- `esxi_vm_delete` stdio MCP tool requiring effective `readwrite` permission with two-phase preview and a five-minute single-use `confirmationToken` bound to profile, endpoint, and VM identity.
+- `govmc vm delete VM` CLI subcommand supporting `--dry-run` preview (human-readable and `--json`), pre-dial `--yes` enforcement in non-interactive shells, and interactive two-step confirmation (exact VM name entry followed by `[y/N]`).
+- `DELETE /v1/vms/{id}` REST API endpoint (documented in `openapi.yaml`) with `dryRun` preview and single-use `confirmationToken` verification, plus a WebUI delete action with dry-run file list preview, exact VM name input, and explicit risk checkbox confirmation.
+- TUI VM deletion shortcut (`d`) with powered-off validation, dry-run file preview confirmation, exact VM name second confirmation, audit recording (`vm.delete`), and bilingual UI strings.
+- Bundled `govmc` Skill references for ISO packaging/CD-DVD mounts (`iso_media.md`) and Windows disk expansion/partition layout/WinRE relocation (`windows_storage.md`).
+
+### Validation
+
+- Added simulator-backed tests for CLI `vm delete` (`--dry-run`, non-interactive `--yes` guard, and interactive two-step confirmation), HTTP `DELETE /v1/vms/{id}` preview/token/replay flows, MCP `esxi_vm_delete` permission and token binding, and TUI two-step deletion dialogs.
+- Verified full `go vet ./...`, `go test -race ./...`, locale parity, wheel metadata tests, and bilingual release preflight checks for `v0.1.2`.
+
 ## [0.1.1] - 2026-11-26
 
 ### Changed
