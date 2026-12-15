@@ -2,8 +2,9 @@
 name: govmc
 description: >-
   Manage VMware ESXi with govmc CLI or stdio MCP. Use for machines, metrics,
-  console input, datastore transfers, cloning, profiles, permissions, tasks,
-  logs, audits, and WMKS setup.
+  console input, datastore transfers, ISO packaging and virtual CD/DVD mounts,
+  cloning, Windows disk expansion, partition layout and WinRE checks or
+  relocation, profiles, tasks, and WMKS.
 ---
 
 # govmc
@@ -27,8 +28,10 @@ description: >-
 | 主机／机器清单、指标、截图、电源、入口能力对照 | [usage.md](references/usage.md) |
 | 查询／跟踪／取消任务，日志、审计或跨端记录不一致 | [tasks.md](references/tasks.md) |
 | 存储浏览、同／跨 datastore 复制和移动 | [datastores.md](references/datastores.md) |
+| 打包数据 ISO、上传、本机脚本分发、在线挂载／卸载或换版 | [iso_media.md](references/iso_media.md) |
 | 克隆、继承母机配置、预览和验收 | [clone_workflow.md](references/clone_workflow.md) |
 | CPU／内存／磁盘／网卡配置与在线扩容 | [hot_expand.md](references/hot_expand.md) |
+| 常用操作：Windows 磁盘与任意盘符的卷扩容、分区检测和调整、WinRE 迁移与启动验证 | [windows_storage.md](references/windows_storage.md) |
 | 远控画面、键鼠输入、客户机后台执行 | [remote_control.md](references/remote_control.md) |
 | Web WMKS 安装、依赖或控制台组件不可用 | [web_console.md](references/web_console.md) |
 | 时间／指标口径异常或用户要求 SOAP 对照 | [troubleshooting.md](references/troubleshooting.md) |

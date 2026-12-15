@@ -11,7 +11,7 @@ import (
 
 func TestTUIFooterShortcutHighlights(t *testing.T) {
 	for _, hint := range []string{
-		" Enter details · e edit · p power · f filter",
+		" Enter details · e edit · p power · d delete · f filter",
 		" Esc back · [/] tabs · s screenshot · e edit",
 		" q quit   r refresh   f filter   ? help   u environment",
 	} {
@@ -21,7 +21,7 @@ func TestTUIFooterShortcutHighlights(t *testing.T) {
 			if tview.TaggedStringWidth(output) != tview.TaggedStringWidth(tview.Escape(translated)) {
 				t.Fatalf("highlight changed visible width: %q", output)
 			}
-			for _, key := range []string{"Enter", "Esc", "[/]", "e", "p", "f", "s", "q", "r", "?", "u"} {
+			for _, key := range []string{"Enter", "Esc", "[/]", "e", "p", "d", "f", "s", "q", "r", "?", "u"} {
 				if strings.Contains(translated, " "+key+" ") && !strings.Contains(output, tuiColor("#f7b65c", key)) {
 					t.Errorf("missing highlighted %q: %s", key, output)
 				}

@@ -13,3 +13,6 @@ web/wmks/
 
 # Local design notes, operational evidence, and documentation drafts.
 /.docs/
+
+# Machine-local operational scripts and assets.
+/.local/

@@ -11,7 +11,11 @@ const Readwrite = "readwrite"
 
 func allowedTools(profiles bool) []map[string]any {
 	var catalog []map[string]any
-	for _, tool := range tools() {
+	available := tools()
+	if profiles {
+		available = append(available, vmDeleteToolSchema())
+	}
+	for _, tool := range available {
 		name := tool["name"].(string)
 		if name == "esxi_vm_screenshot" {
 			tool["description"] = "Capture a PNG. ESXi creates a temporary datastore file and govmc attempts to remove it."
@@ -72,6 +76,7 @@ func HandleConfigured(ctx context.Context, raw []byte, connect Connect, mode str
 	if err := validMode(mode); err != nil {
 		return nil, err
 	}
+	globalMode := mode
 	var req rpcReq
 	if json.Unmarshal(raw, &req) != nil || (req.Method != "tools/list" && req.Method != "tools/call") {
 		return Handle(ctx, nil, raw, false)
@@ -118,10 +123,18 @@ func HandleConfigured(ctx context.Context, raw []byte, connect Connect, mode str
 			return fail(err.Error())
 		}
 	}
-	if !readonlyTool(call.Name) && needsConfirmation(call.Name, call.Arguments) && mode != Readwrite {
+	if (call.Name == vmDeleteTool && (globalMode != Readwrite || mode != Readwrite)) ||
+		(needsConfirmation(call.Name, call.Arguments) && mode != Readwrite) {
 		return fail(asJSON(map[string]string{"error": "mcp_readonly", "mode": mode, "op": call.Name, "hint": "Use govmc config set --mcp-mode readwrite; target profile must also allow readwrite"}))
 	}
-	if needsConfirmation(call.Name, call.Arguments) && !boolArg(call.Arguments, "confirm") {
+	var deleteRequest vmDeleteRequest
+	if call.Name == vmDeleteTool {
+		var err error
+		deleteRequest, err = parseVMDelete(call.Arguments)
+		if err != nil {
+			return fail(err.Error())
+		}
+	} else if needsConfirmation(call.Name, call.Arguments) && !boolArg(call.Arguments, "confirm") {
 		return fail("write operation requires confirm=true")
 	}
 	if call.Name == "esxi_tasks_list" || call.Name == "esxi_task_status" || call.Name == "esxi_task_cancel" {
@@ -157,6 +170,8 @@ func HandleConfigured(ctx context.Context, raw []byte, connect Connect, mode str
 		content, failed = dispatchWorkflow(ctx, client, actual, call.Name, call.Arguments, close)
 	} else if call.Name == "esxi_doctor" {
 		content = text(asJSON(client.About(ctx)))
+	} else if call.Name == vmDeleteTool {
+		content, failed = callVMDelete(ctx, client, actual, deleteRequest)
 	} else {
 		dispatch := make(map[string]any, len(call.Arguments))
 		for key, value := range call.Arguments {

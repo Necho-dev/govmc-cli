@@ -15,7 +15,7 @@ func tuiShortcutHint(hint string) string {
 	words := strings.Split(hint, " ")
 	for i, word := range words {
 		switch word {
-		case "Enter", "Esc", "[/]", "q", "r", "f", "?", "u", "e", "p", "s", "c", "m":
+		case "Enter", "Esc", "[/]", "q", "r", "f", "?", "u", "e", "p", "s", "c", "m", "d":
 			words[i] = tuiColor("#f7b65c", word)
 		default:
 			words[i] = tview.Escape(word)

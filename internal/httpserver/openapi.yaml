@@ -198,6 +198,22 @@ paths:
                     startConnected: { type: boolean }
       responses:
         "200": { description: OK }
+    delete:
+      summary: Preview (dryRun) or permanently delete a powered-off VM and its datastore files
+      description: First call with dryRun=true (or confirm omitted) to preview the VM and datastore files and obtain a short-lived single-use confirmationToken. Then call with confirm=true and confirmationToken within five minutes to permanently delete.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dryRun: { type: boolean }
+                confirm: { type: boolean }
+                confirmationToken: { type: string }
+      responses:
+        "200": { description: Preview plan with confirmationToken, or deletion result with taskId }
+        "400": { description: Missing or invalid confirmation parameters }
+        "409": { description: VM powered on, shared datastore directory, or expired/changed confirmationToken }
   /v1/vms/{id}/devices:
     get:
       summary: VM disks, networks (vNICs), vGPU

@@ -349,6 +349,22 @@ dialog input, dialog select { max-width: 100%; }
 .table-actions button { min-height: 27px; padding: 3px 4px; font-size: var(--vm-meta-size); border-radius: 5px; }
 .table-actions .vm-console-action { background: var(--selected); color: var(--accent); }
 .table-actions .vm-edit-action { background: var(--raised); }
+.table-actions .vm-delete-action { width: 27px; height: 27px; display: inline-flex; align-items: center; justify-content: center; color: var(--critical); }
+.table-actions .vm-delete-action svg { width: 15px; height: 15px; }
+.table-actions .vm-delete-action:hover:not(:disabled) { background: var(--danger-tint); border-color: var(--critical); }
+.delete-vm-preview { display: grid; gap: 10px; }
+.delete-vm-warning { margin: 0; padding: 8px 10px; border-radius: 6px; background: var(--danger-tint); border: 1px solid var(--critical); color: var(--critical); font-size: 13px; }
+.delete-vm-meta { margin: 0; display: grid; gap: 4px; font-size: 12px; }
+.delete-vm-meta > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; }
+.delete-vm-meta dt { color: var(--muted); }
+.delete-vm-meta dd { margin: 0; overflow-wrap: anywhere; }
+.delete-file-list { margin: 0; padding: 8px 10px 8px 24px; max-height: 150px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); font-family: var(--mono, monospace); font-size: 12px; }
+.delete-file-list li { overflow-wrap: anywhere; }
+.delete-confirm-field { display: grid; gap: 4px; font-size: 13px; }
+.delete-confirm-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; cursor: pointer; }
+.delete-confirm-check input { width: auto; margin-top: 2px; }
+button.danger-commit { background: var(--critical); border-color: var(--critical); color: #fff; }
+button.danger-commit:disabled { opacity: 0.45; }
 
 .row-chevron { flex: none; color: var(--accent); width: 1ch; }
 .device-summary { min-width: 0; line-height: 1.35; }

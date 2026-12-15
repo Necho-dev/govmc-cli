@@ -69,7 +69,7 @@ func (o *options) mcp() *cobra.Command {
 			}
 			return mcp.HandleConfigured(mcp.WithProfile(ctx, selectName("")), msg, connectSnapshot, config.MCP.Mode, resolveMode)
 		}
-		return mcp.ServeStream(cmd.Context(), cmd.InOrStdin(), cmd.OutOrStdout(), func(ctx context.Context, msg []byte) ([]byte, error) {
+		return mcp.ServeStream(mcp.WithVMDeleteConfirmations(cmd.Context()), cmd.InOrStdin(), cmd.OutOrStdout(), func(ctx context.Context, msg []byte) ([]byte, error) {
 			var request struct {
 				Params struct {
 					Arguments struct {

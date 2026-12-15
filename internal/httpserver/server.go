@@ -53,6 +53,8 @@ type Server struct {
 	WebFS           fs.FS
 	Insecure        bool
 	tickets         sync.Map
+	deleteMu        sync.Mutex
+	deletePending   map[string]vmDeleteConfirmation
 }
 
 func (s *Server) Handler() http.Handler {
@@ -80,6 +82,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/vms/{id}/question", s.wrap(s.handleQuestionGet))
 	mux.HandleFunc("POST /v1/vms/{id}/question", s.wrap(s.handleQuestionPost))
 	mux.HandleFunc("PATCH /v1/vms/{id}", s.wrap(s.handleVMPatch))
+	mux.HandleFunc("DELETE /v1/vms/{id}", s.wrap(s.handleVMDelete))
 	mux.HandleFunc("GET /v1/vms/{id}/networks", s.wrap(s.handleVMNetworksList))
 	mux.HandleFunc("POST /v1/vms/{id}/networks", s.wrap(s.handleVMNetworks))
 	mux.HandleFunc("POST /v1/vms/{id}/unregister", s.wrap(s.handleUnregister))

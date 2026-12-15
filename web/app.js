@@ -688,7 +688,13 @@
       consoleButton.dataset.focusKey = "console:" + vm.id;
       const clone=button(t("Clone machine"),()=>window.govmcTasks?.clone(vm,state.environment),"vm-clone-action",vm.powerState!=="poweredOff"||vm.connectionState!=="connected"||state.snapshotPending);
  clone.setAttribute("aria-label",t("Clone machine"));clone.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 8h13v13H8ZM3 16V3h13"/></svg>';clone.setAttribute("aria-label",t("Clone machine"));clone.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 8h13v13H8ZM3 16V3h13"/></svg>';
- clone.title=t(vm.powerState!=="poweredOff"?"Clone source must be powered off and connected":"Clone machine");actions.append(consoleButton, edit, clone, powerMenu(vm));
+ clone.title=t(vm.powerState!=="poweredOff"?"Clone source must be powered off and connected":"Clone machine");
+      const deleteButton = button(t("Delete virtual machine"), () => confirmDeleteVM(vm), "vm-delete-action", vm.powerState !== "poweredOff" || state.busy.has(vm.id) || state.snapshotPending);
+      deleteButton.setAttribute("aria-label", t("Delete virtual machine"));
+      deleteButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
+      deleteButton.title = t(vm.powerState !== "poweredOff" ? "VM must be powered off before requesting deletion" : "Delete virtual machine");
+      deleteButton.dataset.focusKey = "delete:" + vm.id;
+      actions.append(consoleButton, edit, clone, deleteButton, powerMenu(vm));
       edit.dataset.focusKey = "edit:" + vm.id;
       const values = [
         name, osDisplay(vm), power(vm), nicLabel,
@@ -1164,15 +1170,16 @@
   function boolLabel(value) { return value === true ? t("开启") : value === false ? t("已关闭") : t("未知"); }
 
   let action = null;
-  function openAction(title, vm, fields, run, { drawer = false } = {}) {
+  function openAction(title, vm, fields, run, { drawer = false, submitLabel = null, danger = false, initialDisabled = false, skipRefresh = false } = {}) {
     if (state.switchingEnvironment) return;
-    action = { vm, run, epoch: state.environmentEpoch };
+    action = { vm, run, epoch: state.environmentEpoch, skipRefresh };
     $("action-title").textContent = title;
     $("action-target").textContent = (state.host?.name || "ESXi") + " / " + vm.name + " (" + vm.id + ")";
     $("action-fields").replaceChildren(fields);
     $("action-error").textContent = "";
-    $("action-submit").textContent = t("确认");
-    $("action-submit").disabled = false;
+    $("action-submit").textContent = submitLabel || t("确认");
+    $("action-submit").classList.toggle("danger-commit", danger);
+    $("action-submit").disabled = initialDisabled;
     $("action-form").noValidate = drawer;
     $("action-dialog").classList.toggle("config-drawer", drawer);
     $("action-dialog").showModal();
@@ -1183,6 +1190,70 @@
     openAction(operations[name], vm, el("p", hint), async () => {
       await api(endpoint(vm.id, "/power"), { method: "POST", body: JSON.stringify({ action: name, confirm: true }) });
     });
+  }
+
+  async function confirmDeleteVM(vm) {
+    const box = el("div", null, "delete-vm-preview");
+    box.append(el("p", t("Loading"), "muted"));
+    let confirmationToken = "";
+    let plan = null;
+    const epoch = state.environmentEpoch;
+    openAction(t("Delete virtual machine"), vm, box, async () => {
+      if (!confirmationToken || !plan) return false;
+      await api(endpoint(plan.id), {
+        method: "DELETE",
+        body: JSON.stringify({ confirm: true, confirmationToken }),
+      });
+      if (state.vms) state.vms = state.vms.filter((item) => item.id !== plan.id);
+      if (state.expanded === plan.id) state.expanded = null;
+      if (state.vmDetail?.id === plan.id) state.vmDetail = null;
+      renderList();
+      refresh();
+    }, { submitLabel: t("Delete virtual machine"), danger: true, initialDisabled: true, skipRefresh: true });
+    try {
+      const preview = await api(endpoint(vm.id), {
+        method: "DELETE",
+        body: JSON.stringify({ dryRun: true }),
+      });
+      if (epoch !== state.environmentEpoch || !$("action-dialog").open || action?.vm?.id !== vm.id) return;
+      plan = preview.vm;
+      confirmationToken = preview.confirmationToken || "";
+      const warning = el("p", t("Permanently deletes the VM and its datastore files. This cannot be undone."), "delete-vm-warning");
+      const meta = el("dl", null, "delete-vm-meta");
+      for (const [label, value] of [
+        [t("名称"), plan.name + " (" + plan.id + ")"],
+        ["VMX", plan.vmx],
+        [t("Datastore files to delete"), String((plan.files || []).length)],
+      ]) {
+        const row = el("div");
+        row.append(el("dt", label), el("dd", value));
+        meta.append(row);
+      }
+      const files = el("ul", null, "delete-file-list");
+      for (const file of plan.files || []) files.append(el("li", file));
+      const nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.autocomplete = "off";
+      nameInput.placeholder = plan.name;
+      const nameLabel = el("label", null, "delete-confirm-field");
+      nameLabel.append(el("span", t("Type VM name to confirm") + ": " + plan.name), nameInput);
+      const checkInput = document.createElement("input");
+      checkInput.type = "checkbox";
+      const checkLabel = el("label", null, "delete-confirm-check");
+      checkLabel.append(checkInput, el("span", t("I understand this will permanently delete the VM and all listed datastore files")));
+      const syncDisabled = () => {
+        $("action-submit").disabled = !(nameInput.value.trim() === plan.name && checkInput.checked && confirmationToken);
+      };
+      nameInput.addEventListener("input", syncDisabled);
+      checkInput.addEventListener("change", syncDisabled);
+      box.replaceChildren(warning, meta, files, nameLabel, checkLabel);
+      nameInput.focus();
+    } catch (error) {
+      if (epoch !== state.environmentEpoch || !$("action-dialog").open) return;
+      box.replaceChildren();
+      $("action-error").textContent = error.message;
+      $("action-submit").disabled = true;
+    }
   }
 
   function editVM(vm) {
@@ -1844,7 +1915,7 @@
       if (await pending.run() === false || pending.epoch !== state.environmentEpoch) return;
       $("action-dialog").close();
       notice(t("操作完成"));
-      await updateVMState(pending.vm.id);
+      if (!pending.skipRefresh) await updateVMState(pending.vm.id);
     } catch (error) {
       if (pending.epoch !== state.environmentEpoch) return;
       $("action-error").textContent = error.message;

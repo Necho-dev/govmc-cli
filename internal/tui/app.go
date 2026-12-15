@@ -270,7 +270,7 @@ func runTUIApplication(parent context.Context, configPath string, current target
 		footer.Clear()
 		hint := lang.Text(" q quit   r refresh   f filter   ? help   u environment")
 		if page == 2 {
-			hint = lang.Text(" Enter details · e edit · p power · f filter")
+			hint = lang.Text(" Enter details · e edit · p power · d delete · f filter")
 			if vmDetailOpen {
 				hint = lang.Text(" Esc back · [/] tabs · s screenshot · e edit")
 			}
@@ -1355,6 +1355,29 @@ func runTUIApplication(parent context.Context, configPath string, current target
 			} else {
 				load(current, false)
 			}
+		case 'd':
+			if page == 2 && !loading && selectedVM != "" {
+				for _, vm := range data.vms {
+					if vm.ID != selectedVM {
+						continue
+					}
+					previous := tview.Primitive(list)
+					if vmDetailOpen {
+						previous = detail
+					}
+					openTUIDelete(ctx, app, pages, previous, current, vm, lang, func(plan esxi.VMDeletePlan) {
+						vmDetailOpen = false
+						narrowDetail = false
+						trendVM = ""
+						selectedVM = ""
+						data.vmDetail = nil
+						statusMessage = lang.Text("Virtual machine deleted") + ": " + plan.Name
+						app.SetFocus(list)
+						load(current, false)
+					})
+					break
+				}
+			}
 		case 'p':
 			if page == 2 && selectedVM != "" {
 				for _, vm := range data.vms {
@@ -1467,7 +1490,7 @@ func runTUIApplication(parent context.Context, configPath string, current target
 		case 'G':
 			repository.InputHandler()(tcell.NewEventKey(tcell.KeyEnter, 0, tcell.ModNone), func(tview.Primitive) {})
 		case '?':
-			m := tview.NewModal().AddButtons([]string{lang.Text("Close")}).SetText(lang.Text("1–5 Pages · r Refresh · f Filter · u Environment · q Quit\nVMs: Enter Details · Esc Back · e Edit · p Power\n[/] Detail tabs · s Refresh screenshot · Tab Focus · PgUp/PgDn Scroll details\nDatastores: Enter Open · Backspace Up\nMetrics: live values · g Host/VM · Enter Choose VM\nSettings: [/] Modules · r Refresh · f Filter · Esc Back") + "\n" + lang.Text("tui.repository_hint"))
+			m := tview.NewModal().AddButtons([]string{lang.Text("Close")}).SetText(lang.Text("1–5 Pages · r Refresh · f Filter · u Environment · q Quit\nVMs: Enter Details · Esc Back · e Edit · p Power · d Delete\n[/] Detail tabs · s Refresh screenshot · Tab Focus · PgUp/PgDn Scroll details\nDatastores: Enter Open · Backspace Up\nMetrics: live values · g Host/VM · Enter Choose VM\nSettings: [/] Modules · r Refresh · f Filter · Esc Back") + "\n" + lang.Text("tui.repository_hint"))
 			m.SetBackgroundColor(tuiHeader).SetTextColor(tuiText).SetButtonBackgroundColor(tuiSelect).SetButtonTextColor(tuiText)
 			m.SetBorderColor(tuiAccent)
 			m.SetDoneFunc(func(_ int, _ string) { pages.RemovePage("help"); app.SetFocus(layout) })

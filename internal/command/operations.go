@@ -55,7 +55,7 @@ func (o *options) addOperations(root *cobra.Command) {
 			}))
 	console := group("console", "Remote console operations")
 	console.AddCommand(o.consoleInput())
-	vm.AddCommand(o.editVM(), o.cloneVM(), console)
+	vm.AddCommand(o.editVM(), o.cloneVM(), o.deleteVM(), console)
 
 	var out string
 	shot := o.remote("screenshot VM", "Save a PNG screenshot", cobra.ExactArgs(1),
